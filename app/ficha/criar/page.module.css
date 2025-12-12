@@ -1,0 +1,11 @@
+#form {
+    background-color: white;
+    color: black;
+    display: flex;
+    flex-flow: column;
+
+    div {
+        display: flex;
+        flex-flow: column;
+    }
+}
