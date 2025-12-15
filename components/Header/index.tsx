@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
-import styles from './page.module.css'
+import styles from './Header.module.css'
 
 export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)

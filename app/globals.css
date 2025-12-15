@@ -42,7 +42,7 @@ a {
 }
 
 main {
-  padding: 0 30%;
+  padding-inline: max(0, 30%);
   flex-grow: 1;
 }
 

@@ -1,0 +1,78 @@
+.attr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.attrControl {
+  display: flex;
+  gap: 0;
+  align-items: center;
+}
+
+.attrInput {
+  width: 80px;
+  height: 80px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px 0 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  outline: none;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Remove spinners from number input */
+.attrInput::-webkit-outer-spin-button,
+.attrInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.attrInput[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.attrBtnGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 80px;
+}
+
+.attrBtn {
+  flex: 1;
+  width: 32px;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: none;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.attrBtn:first-child {
+  border-radius: 0 8px 0 0;
+}
+
+.attrBtn:last-child {
+  border-radius: 0 0 8px 0;
+  border-top: none;
+}
+
+.attrBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.attrBtn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
