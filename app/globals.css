@@ -42,7 +42,8 @@ a {
 }
 
 main {
-  padding-inline: max(0, 30%);
+  width: 100%;
+  padding-inline: clamp(1rem, 30%, 1rem);
   flex-grow: 1;
 }
 

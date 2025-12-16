@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import styles from './login.module.css'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -31,40 +32,40 @@ export default function Login() {
   }
 
   return (
-    <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px' }}>
-      <h1>Login</h1>
-      <form onSubmit={handleLogin}>
-        <div style={{ marginBottom: '15px' }}>
-          <label htmlFor="email">Email:</label>
+    <main>
+      <h1 className={styles.title}>Login</h1>
+      <form className={styles.form} onSubmit={handleLogin}>
+        <div className={styles.formGroup}>
+          <label htmlFor="email" className={styles.label}>Email:</label>
           <input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            className={styles.input}
           />
         </div>
-        <div style={{ marginBottom: '15px' }}>
-          <label htmlFor="password">Senha:</label>
+        <div className={styles.formGroup}>
+          <label htmlFor="password" className={styles.label}>Senha:</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+            className={styles.input}
           />
         </div>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        {error && <p className={styles.error}>{error}</p>}
         <button
           type="submit"
           disabled={loading}
-          style={{ width: '100%', padding: '10px', cursor: 'pointer' }}
+          className={styles.button}
         >
           {loading ? 'Carregando...' : 'Entrar'}
         </button>
       </form>
-    </div>
+    </main>
   )
 }

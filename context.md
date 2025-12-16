@@ -152,7 +152,7 @@ Todos os personagens possuem **Vida**. Outros recursos dependem da campanha.
 Representa resistência física geral.
 
 **Fórmula sugerida:**
-- Vida = 10 + (Vigor × 5)
+- Vida = 20 + (Vigor × 5)
 
 ---
 
@@ -237,4 +237,3 @@ Próximos passos sugeridos:
 - Sistema de dano
 - Progressão por nível
 - Talentos ou vantagens
-

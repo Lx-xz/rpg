@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import styles from './ficha.module.css'
 
 interface Ficha {
   id: string
@@ -45,25 +46,25 @@ export default function FichaPage() {
 
 
 
-  if (loading) return <p>Carregando...</p>
+  if (loading) return <main><p>Carregando...</p></main>
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Minhas Fichas</h1>
+    <main>
+      <h1 className={styles.title}>Minhas Fichas</h1>
 
-      <Link href="/ficha/criar" style={{ display: 'inline-block', marginBottom: '20px', padding: '10px 20px', backgroundColor: '#0070f3', color: 'white', textDecoration: 'none', borderRadius: '4px' }}>
+      <Link href="/ficha/criar" className={styles.createButton}>
         Criar Nova Ficha
       </Link>
 
-      <ul style={{ listStyle: 'none', padding: 0 }}>
+      <ul className={styles.fichaList}>
         {fichas.map((ficha) => (
-          <li key={ficha.id} style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>
+          <li key={ficha.id} className={styles.fichaItem}>
             {ficha.nome}
           </li>
         ))}
       </ul>
 
-      {fichas.length === 0 && <p>Nenhuma ficha criada ainda.</p>}
-    </div>
+      {fichas.length === 0 && <p className={styles.emptyState}>Nenhuma ficha criada ainda.</p>}
+    </main>
   )
 }

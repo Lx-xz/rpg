@@ -4,23 +4,24 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import AttributeInput from '@/components/AttributeInput'
-import styles from './page.module.css'
+import styles from './criar.module.css'
 
 export default function CriarFicha() {
   // Identificação
   const [nome, setNome] = useState('')
   const [arquetipo, setArquetipo] = useState('')
+  const [raca, setRaca] = useState('')
 
   // Atributos
-  const [forca, setForca] = useState('-1')
-  const [agilidade, setAgilidade] = useState('-1')
-  const [vigor, setVigor] = useState('-1')
-  const [intelecto, setIntelecto] = useState('-1')
-  const [cognicao, setCognicao] = useState('-1')
-  const [vontade, setVontade] = useState('-1')
-  const [presenca, setPresenca] = useState('-1')
-  const [carisma, setCarisma] = useState('-1')
-  const [essencia, setEssencia] = useState('-1')
+  const [forca, setForca] = useState('1')
+  const [agilidade, setAgilidade] = useState('1')
+  const [vigor, setVigor] = useState('1')
+  const [intelecto, setIntelecto] = useState('1')
+  const [cognicao, setCognicao] = useState('1')
+  const [vontade, setVontade] = useState('1')
+  const [presenca, setPresenca] = useState('1')
+  const [carisma, setCarisma] = useState('1')
+  const [essencia, setEssencia] = useState('1')
 
   // Anotações narrativas
   const [anotacoes, setAnotacoes] = useState('')
@@ -49,6 +50,7 @@ export default function CriarFicha() {
     const payload = {
       nome,
       arquetipo,
+      raca: raca || null,
       forca: Number(forca),
       agilidade: Number(agilidade),
       vigor: Number(vigor),
@@ -73,11 +75,10 @@ export default function CriarFicha() {
   }
 
   return (
-    <div className={styles.container}>
+    <main>
       <h1 className={styles.title}>Criar Nova Ficha</h1>
       <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.section}>
-          <h2>Identificação</h2>
           <div className={styles.row}>
             <div className={styles.field}>
               <label>Nome do Personagem</label>
@@ -86,6 +87,10 @@ export default function CriarFicha() {
             <div className={styles.fieldSmall}>
               <label>Arquétipo / Classe</label>
               <input value={arquetipo} onChange={(e) => setArquetipo(e.target.value)} className={styles.input} />
+            </div>
+            <div className={styles.fieldSmall}>
+              <label>Raça</label>
+              <input value={raca} onChange={(e) => setRaca(e.target.value)} className={styles.input} />
             </div>
           </div>
         </section>
@@ -116,6 +121,6 @@ export default function CriarFicha() {
           <button type="submit" disabled={loading} className={styles.button}>{loading ? 'Criando...' : 'Criar'}</button>
         </div>
       </form>
-    </div>
+    </main>
   )
 }

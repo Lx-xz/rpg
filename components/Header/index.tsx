@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
@@ -9,17 +9,45 @@ import styles from './Header.module.css'
 export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const supabase = createClient()
+
+  const [nick, setNick] = useState<string | undefined>()
 
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       setIsLoggedIn(!!user)
+      
+      if (user) {
+        const { data } = await supabase.from('jogadores')
+        .select('nick')
+          .eq('id', user.id)
+          .single()
+
+        if (data) 
+          setNick(data.nick)
+      }
+
       setLoading(false)
     }
     checkAuth()
   }, [supabase])
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [dropdownOpen])
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
@@ -47,9 +75,25 @@ export default function Header() {
       <div className={styles.auth}>
         {!loading && (
           isLoggedIn ? (
-            <button onClick={handleLogout} className={styles.button}>
-              Logout
-            </button>
+            <div className={styles.userMenu} ref={dropdownRef}>
+              <button 
+                className={styles.avatar}
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                title={nick}
+              >
+                {nick?.charAt(0).toUpperCase()}
+              </button>
+              {dropdownOpen && (
+                <div className={styles.dropdown}>
+                  <button 
+                    className={styles.logoutBtn}
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link href="/login" className={styles.link}>
               Login

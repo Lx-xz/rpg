@@ -1,9 +1,11 @@
-import styles from "./page.module.css"
+import styles from './home.module.css'
 
 export default function Home() {
   return (
-    <div id={styles.content}>
-      <h1>Bem-vindo!</h1>
-    </div>
+    <main>
+      <div className={styles.container}>
+        <h1>Bem-vindo!</h1>
+      </div>
+    </main>
   )
 }
