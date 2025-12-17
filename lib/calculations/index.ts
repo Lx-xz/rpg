@@ -13,13 +13,13 @@ const withOutros = (base: number, outros?: number) => base + (outros ?? 0)
 
 export const calcVida = ({ vigor, outros }: CalcArgs) => withOutros(20 + vigor * 5, outros)
 
-export const calcMana = ({ intelecto, essencia, outros }: CalcArgs) =>
-  withOutros(5 + intelecto * 3 + essencia * 2, outros)
+export const calcMana = ({ essencia, outros }: CalcArgs) =>
+  withOutros(5 + essencia * 3, outros)
 
-export const calcEsforco = ({ vigor, outros }: CalcArgs) => withOutros(5 + vigor * 4, outros)
+export const calcEsforco = ({ vigor, outros }: CalcArgs) => withOutros(5 + vigor * 3, outros)
 
-export const calcSanidade = ({ vontade, essencia, outros }: CalcArgs) =>
-  withOutros(10 + vontade * 3 + essencia * 2, outros)
+export const calcSanidade = ({ vontade, outros }: CalcArgs) =>
+  withOutros(20 + vontade * 5, outros)
 
 export const calcEsquiva = ({ agilidade, cognicao, outros }: CalcArgs) =>
   withOutros(10 + agilidade + cognicao, outros)

@@ -9,6 +9,19 @@ import styles from './ficha.module.css'
 interface Ficha {
   id: string
   nome: string
+  arquetipo: string
+  raca: string | null
+  forca: number
+  agilidade: number
+  vigor: number
+  intelecto: number
+  cognicao: number
+  vontade: number
+  presenca: number
+  carisma: number
+  essencia: number
+  anotacoes_narrativas: string | null
+  created_at: string
 }
 
 export default function FichaPage() {
@@ -29,7 +42,7 @@ export default function FichaPage() {
       // Buscar fichas do usuário
       const { data, error } = await supabase
         .from('fichas')
-        .select('id, nome')
+        .select('*')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
@@ -46,10 +59,10 @@ export default function FichaPage() {
 
 
 
-  if (loading) return <main><p>Carregando...</p></main>
+  if (loading) return <div className={`${styles.content} content`}><p>Carregando...</p></div>
 
   return (
-    <main>
+    <div className={`${styles.content} content`}>
       <h1 className={styles.title}>Minhas Fichas</h1>
 
       <Link href="/ficha/criar" className={styles.createButton}>
@@ -59,12 +72,14 @@ export default function FichaPage() {
       <ul className={styles.fichaList}>
         {fichas.map((ficha) => (
           <li key={ficha.id} className={styles.fichaItem}>
-            {ficha.nome}
+            <Link href={`/ficha/${ficha.id}`}>
+              {ficha.nome}
+            </Link>
           </li>
         ))}
       </ul>
 
       {fichas.length === 0 && <p className={styles.emptyState}>Nenhuma ficha criada ainda.</p>}
-    </main>
+    </div>
   )
 }

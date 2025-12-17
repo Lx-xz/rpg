@@ -11,13 +11,11 @@ interface AttributeInputProps {
 export default function AttributeInput({ label, value, onChange }: AttributeInputProps) {
   const handleIncrement = () => {
     let num = Number(value)
-    if (num == -1) num = 0
     onChange(String(num + 1))
   }
 
   const handleDecrement = () => {
     let num = Number(value)
-    if (num == 1) num = 0
     onChange(String(num - 1))
   }
 

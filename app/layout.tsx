@@ -10,7 +10,9 @@ export default function RootLayout({
     <html lang="pt-br">
       <body>
         <Header />
-        {children}
+        <main>
+          {children}
+        </main>
         <footer>All wrights reserved</footer>
       </body>
     </html>

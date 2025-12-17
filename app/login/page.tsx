@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import layoutStyles from '../layout.module.css'
 import styles from './login.module.css'
 
 export default function Login() {
@@ -32,7 +33,7 @@ export default function Login() {
   }
 
   return (
-    <main>
+    <div className={`${layoutStyles.content} content`}>
       <h1 className={styles.title}>Login</h1>
       <form className={styles.form} onSubmit={handleLogin}>
         <div className={styles.formGroup}>
@@ -66,6 +67,6 @@ export default function Login() {
           {loading ? 'Carregando...' : 'Entrar'}
         </button>
       </form>
-    </main>
+    </div>
   )
 }
