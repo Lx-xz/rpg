@@ -32,15 +32,14 @@ interface Ficha {
   deslocamento?: number
   esforco?: number
   sanidade?: number
+  sanidade_atual?: number
+  esforco_atual?: number
 }
 
 export default function VisualizarFicha() {
   const [ficha, setFicha] = useState<Ficha | null>(null)
   const [loading, setLoading] = useState(true)
-  const [modoJogar, setModoJogar] = useState(false)
-  const [vidaAtual, setVidaAtual] = useState(0)
-  const [manaAtual, setManaAtual] = useState(0)
-  const [sanidadeAtual, setSanidadeAtual] = useState(0)
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false)
   const router = useRouter()
   const params = useParams()
   const fichaId = params.id as string
@@ -66,15 +65,21 @@ export default function VisualizarFicha() {
         router.push('/ficha')
       } else if (data) {
         setFicha(data)
-        setVidaAtual(data.vida_atual || 20)
-        setManaAtual(data.mana_atual || 5)
-        setSanidadeAtual(data.sanidade || 20)
       }
       setLoading(false)
     }
 
     fetchFicha()
   }, [fichaId, router, supabase])
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsHeaderScrolled(window.scrollY > 10)
+    }
+
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const handleDeletar = async () => {
     if (!window.confirm('Tem certeza que deseja deletar essa ficha?')) return
@@ -88,42 +93,6 @@ export default function VisualizarFicha() {
       console.error('Erro ao deletar:', error)
     } else {
       router.push('/ficha')
-    }
-  }
-
-  const handleAtualizarVida = async (novaVida: number) => {
-    setVidaAtual(novaVida)
-    const { error } = await supabase
-      .from('fichas')
-      .update({ vida_atual: novaVida })
-      .eq('id', fichaId)
-
-    if (error) {
-      console.error('Erro ao atualizar vida:', error)
-    }
-  }
-
-  const handleAtualizarMana = async (novaMana: number) => {
-    setManaAtual(novaMana)
-    const { error } = await supabase
-      .from('fichas')
-      .update({ mana_atual: novaMana })
-      .eq('id', fichaId)
-
-    if (error) {
-      console.error('Erro ao atualizar mana:', error)
-    }
-  }
-
-  const handleAtualizarSanidade = async (novaSanidade: number) => {
-    setSanidadeAtual(novaSanidade)
-    const { error } = await supabase
-      .from('fichas')
-      .update({ sanidade: novaSanidade })
-      .eq('id', fichaId)
-
-    if (error) {
-      console.error('Erro ao atualizar sanidade:', error)
     }
   }
 
@@ -144,33 +113,18 @@ export default function VisualizarFicha() {
 
   return (
     <div className={`${styles.content} content`}>
-      <div className={styles.container}>
-        <div className={styles.topActions}>
-          <Link href="/ficha" className={styles.iconBtn} title="Voltar">← </Link>
-          <button onClick={() => setModoJogar(!modoJogar)} className={styles.iconBtn} title={modoJogar ? "Sair do Modo Jogo" : "Modo Jogo"}>
-            {modoJogar ? "❌" : "🎮"}
-          </button>
-          {!modoJogar && (
-            <>
-              <Link href={`/ficha/${ficha.id}/editar`} className={styles.iconBtn} title="Editar">✏️</Link>
-              <button onClick={handleDeletar} className={styles.iconBtn} title="Deletar">🗑️</button>
-            </>
-          )}
-        </div>
-
-        <div className={styles.header}>
+        <div className={`${styles.header} ${isHeaderScrolled ? styles.headerScrolled : ''}`}>
           <div className={styles.headerContent}>
             <h1 className={styles.nome}>{ficha.nome}</h1>
-            {modoJogar && <p className={styles.modoLabel}>🎮 Modo Jogo</p>}
-            {!modoJogar && (
-              <div className={styles.headerInfo}>
-                <span className={styles.infoItem}><strong>Nível:</strong> {ficha.nivel || 1}</span>
-                <span className={styles.infoItem}><strong>Arquétipo:</strong> {ficha.arquetipo || '-'}</span>
-                <span className={styles.infoItem}><strong>Raça:</strong> {ficha.raca || '-'}</span>
-              </div>
-            )}
+            <div className={styles.headerInfo}>
+              <span className={styles.infoItem}><strong>Nível:</strong> {ficha.nivel || 1}</span>
+              <span className={styles.infoItem}><strong>Arquétipo:</strong> {ficha.arquetipo || '-'}</span>
+              <span className={styles.infoItem}><strong>Raça:</strong> {ficha.raca || '-'}</span>
+            </div>
           </div>
         </div>
+
+        <div className={styles.container}>
 
         <section className={styles.section}>
           <h2>Recursos</h2>
@@ -178,58 +132,40 @@ export default function VisualizarFicha() {
             <div className={styles.recursoItem}>
               <div className={styles.recursoHeader}>
                 <span className={styles.recursoNome}>Vida</span>
-                <span className={styles.recursoValor}>{vidaAtual} / {ficha.vida_max || 20}</span>
+                <span className={styles.recursoValor}>{ficha.vida_atual || 20} / {ficha.vida_max || 20}</span>
               </div>
               <div className={styles.barraContainer}>
                 <div className={styles.barra} style={{
-                  width: `${(vidaAtual / (ficha.vida_max || 20)) * 100}%`,
+                  width: `${((ficha.vida_atual || 20) / (ficha.vida_max || 20)) * 100}%`,
                   backgroundColor: '#ef4444'
                 }}></div>
               </div>
-              {modoJogar && (
-                <div className={styles.recursoControls}>
-                  <button className={styles.btnMenos} onClick={() => handleAtualizarVida(Math.max(0, vidaAtual - 1))} disabled={vidaAtual === 0}>−</button>
-                  <button className={styles.btnMais} onClick={() => handleAtualizarVida(Math.min(ficha.vida_max || 20, vidaAtual + 1))} disabled={vidaAtual === (ficha.vida_max || 20)}>+</button>
-                </div>
-              )}
             </div>
 
             <div className={styles.recursoItem}>
               <div className={styles.recursoHeader}>
                 <span className={styles.recursoNome}>Mana</span>
-                <span className={styles.recursoValor}>{manaAtual} / {ficha.mana_max || 5}</span>
+                <span className={styles.recursoValor}>{ficha.mana_atual || 0} / {ficha.mana_max || 5}</span>
               </div>
               <div className={styles.barraContainer}>
                 <div className={styles.barra} style={{
-                  width: `${(manaAtual / (ficha.mana_max || 5)) * 100}%`,
+                  width: `${((ficha.mana_atual || 0) / (ficha.mana_max || 5)) * 100}%`,
                   backgroundColor: '#3b82f6'
                 }}></div>
               </div>
-              {modoJogar && (
-                <div className={styles.recursoControls}>
-                  <button className={styles.btnMenos} onClick={() => handleAtualizarMana(Math.max(0, manaAtual - 1))} disabled={manaAtual === 0}>−</button>
-                  <button className={styles.btnMais} onClick={() => handleAtualizarMana(Math.min(ficha.mana_max || 5, manaAtual + 1))} disabled={manaAtual === (ficha.mana_max || 5)}>+</button>
-                </div>
-              )}
             </div>
 
             <div className={styles.recursoItem}>
               <div className={styles.recursoHeader}>
                 <span className={styles.recursoNome}>Sanidade</span>
-                <span className={styles.recursoValor}>{sanidadeAtual} / {ficha.sanidade || 20}</span>
+                <span className={styles.recursoValor}>{ficha.sanidade_atual || ficha.sanidade || 20} / {ficha.sanidade || 20}</span>
               </div>
               <div className={styles.barraContainer}>
                 <div className={styles.barra} style={{
-                  width: `${(sanidadeAtual / (ficha.sanidade || 20)) * 100}%`,
+                  width: `${((ficha.sanidade_atual || ficha.sanidade || 20) / (ficha.sanidade || 20)) * 100}%`,
                   backgroundColor: '#8b5cf6'
                 }}></div>
               </div>
-              {modoJogar && (
-                <div className={styles.recursoControls}>
-                  <button className={styles.btnMenos} onClick={() => handleAtualizarSanidade(Math.max(0, sanidadeAtual - 1))} disabled={sanidadeAtual === 0}>−</button>
-                  <button className={styles.btnMais} onClick={() => handleAtualizarSanidade(Math.min(ficha.sanidade || 20, sanidadeAtual + 1))} disabled={sanidadeAtual === (ficha.sanidade || 20)}>+</button>
-                </div>
-              )}
             </div>
 
             <div className={styles.recursoItem}>
@@ -266,62 +202,68 @@ export default function VisualizarFicha() {
           </div>
         </section>
 
-        {!modoJogar && (
-          <>
-            <section className={styles.section}>
-              <h2>Atributos</h2>
-              <div className={styles.attributesGrid}>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Força</span>
-                  <span className={styles.value}>{ficha.forca}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Agilidade</span>
-                  <span className={styles.value}>{ficha.agilidade}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Vigor</span>
-                  <span className={styles.value}>{ficha.vigor}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Intelecto</span>
-                  <span className={styles.value}>{ficha.intelecto}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Cognição</span>
-                  <span className={styles.value}>{ficha.cognicao}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Vontade</span>
-                  <span className={styles.value}>{ficha.vontade}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Presença</span>
-                  <span className={styles.value}>{ficha.presenca}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Carisma</span>
-                  <span className={styles.value}>{ficha.carisma}</span>
-                </div>
-                <div className={styles.attribute}>
-                  <span className={styles.label}>Essência</span>
-                  <span className={styles.value}>{ficha.essencia}</span>
-                </div>
-              </div>
-              <p className={styles.totalAtributos}>Total de Atributos: {somaAtributos}</p>
-            </section>
+        <section className={styles.section}>
+          <h2>Atributos</h2>
+          <div className={styles.attributesGrid}>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Força</span>
+              <span className={styles.value}>{ficha.forca}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Agilidade</span>
+              <span className={styles.value}>{ficha.agilidade}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Vigor</span>
+              <span className={styles.value}>{ficha.vigor}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Intelecto</span>
+              <span className={styles.value}>{ficha.intelecto}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Cognição</span>
+              <span className={styles.value}>{ficha.cognicao}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Vontade</span>
+              <span className={styles.value}>{ficha.vontade}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Presença</span>
+              <span className={styles.value}>{ficha.presenca}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Carisma</span>
+              <span className={styles.value}>{ficha.carisma}</span>
+            </div>
+            <div className={styles.attribute}>
+              <span className={styles.label}>Essência</span>
+              <span className={styles.value}>{ficha.essencia}</span>
+            </div>
+          </div>
+          <p className={styles.totalAtributos}>Total de Atributos: {[
+            ficha.forca,
+            ficha.agilidade,
+            ficha.vigor,
+            ficha.intelecto,
+            ficha.cognicao,
+            ficha.vontade,
+            ficha.presenca,
+            ficha.carisma,
+            ficha.essencia,
+          ].reduce((sum, attr) => sum + attr, 0)}</p>
+        </section>
 
-            {ficha.anotacoes_narrativas && (
-              <section className={styles.section}>
-                <h2>Anotações Narrativas</h2>
-                <div className={styles.narrativas}>
-                  {ficha.anotacoes_narrativas}
-                </div>
-              </section>
-            )}
-          </>
+        {ficha.anotacoes_narrativas && (
+          <section className={styles.section}>
+            <h2>Anotações Narrativas</h2>
+            <div className={styles.narrativas}>
+              {ficha.anotacoes_narrativas}
+            </div>
+          </section>
         )}
-      </div>
+        </div>
     </div>
   )
 }

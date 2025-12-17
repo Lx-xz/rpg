@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter, useParams } from 'next/navigation'
+import Link from 'next/link'
 import AttributeInput from '@/components/AttributeInput'
 import { calculations } from '@/lib/calculations'
 import styles from './editar.module.css'
@@ -166,7 +167,7 @@ export default function EditarFicha() {
 
   return (
     <div className={`${styles.content} content`}>
-      <h1 className={styles.title}>Editar Ficha</h1>
+        <h1 className={styles.title}>Editar Ficha</h1>
       <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.section}>
           <div className={styles.row}>

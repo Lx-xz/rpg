@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import AttributeInput from '@/components/AttributeInput'
 import { calculations } from '@/lib/calculations'
 import styles from './criar.module.css'
@@ -112,7 +113,7 @@ export default function CriarFicha() {
   }
 
   return (
-    <div className={styles.content}>
+    <div className={`${styles.content} content`}>
         <h1 className={styles.title}>Criar Ficha</h1>
         <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.section}>
