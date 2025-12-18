@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { useRouter, useParams } from 'next/navigation'
-import Link from 'next/link'
 import styles from './visualizar.module.css'
 
 interface Ficha {
@@ -39,7 +38,6 @@ interface Ficha {
 export default function VisualizarFicha() {
   const [ficha, setFicha] = useState<Ficha | null>(null)
   const [loading, setLoading] = useState(true)
-  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false)
   const router = useRouter()
   const params = useParams()
   const fichaId = params.id as string
@@ -72,138 +70,129 @@ export default function VisualizarFicha() {
     fetchFicha()
   }, [fichaId, router, supabase])
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsHeaderScrolled(window.scrollY > 10)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const handleDeletar = async () => {
-    if (!window.confirm('Tem certeza que deseja deletar essa ficha?')) return
-
-    const { error } = await supabase
-      .from('fichas')
-      .delete()
-      .eq('id', fichaId)
-
-    if (error) {
-      console.error('Erro ao deletar:', error)
-    } else {
-      router.push('/ficha')
-    }
-  }
-
-  const somaAtributos = ficha ? [
-    ficha.forca,
-    ficha.agilidade,
-    ficha.vigor,
-    ficha.intelecto,
-    ficha.cognicao,
-    ficha.vontade,
-    ficha.presenca,
-    ficha.carisma,
-    ficha.essencia,
-  ].reduce((sum, attr) => sum + attr, 0) : 0
-
   if (loading) return <div className={`${styles.content} content`}><p>Carregando...</p></div>
   if (!ficha) return <div className={`${styles.content} content`}><p>Ficha não encontrada</p></div>
 
   return (
     <div className={`${styles.content} content`}>
-        <div className={`${styles.header} ${isHeaderScrolled ? styles.headerScrolled : ''}`}>
-          <div className={styles.headerContent}>
-            <h1 className={styles.nome}>{ficha.nome}</h1>
-            <div className={styles.headerInfo}>
-              <span className={styles.infoItem}><strong>Nível:</strong> {ficha.nivel || 1}</span>
-              <span className={styles.infoItem}><strong>Arquétipo:</strong> {ficha.arquetipo || '-'}</span>
-              <span className={styles.infoItem}><strong>Raça:</strong> {ficha.raca || '-'}</span>
-            </div>
-          </div>
+      <h1 className={styles.nome}>{ficha.nome}</h1>
+
+      <div className={styles.info}>
+        <span className={styles.infoItem}><strong>Nível:</strong> {ficha.nivel || 1}</span>
+        <span className={styles.infoItem}><strong>Arquétipo:</strong> {ficha.arquetipo || '-'}</span>
+        <span className={styles.infoItem}><strong>Raça:</strong> {ficha.raca || '-'}</span>
+      </div>
+
+      <div className={styles.recursoItem}>
+        <div className={styles.recursoHeader}>
+          <span className={styles.recursoNome}>Vida</span>
+          <span className={styles.recursoValor}>{ficha.vida_atual || 20} / {ficha.vida_max || 20}</span>
         </div>
+        <div className={styles.barraContainer}>
+          <div className={styles.barra} style={{
+            width: `${((ficha.vida_atual || 20) / (ficha.vida_max || 20)) * 100}%`,
+            backgroundColor: '#ef4444'
+          }}></div>
+        </div>
+      </div>
 
-        <div className={styles.container}>
+      <div className={styles.recursoItem}>
+        <div className={styles.recursoHeader}>
+          <span className={styles.recursoNome}>Mana</span>
+          <span className={styles.recursoValor}>{ficha.mana_atual || 0} / {ficha.mana_max || 5}</span>
+        </div>
+        <div className={styles.barraContainer}>
+          <div className={styles.barra} style={{
+            width: `${((ficha.mana_atual || 0) / (ficha.mana_max || 5)) * 100}%`,
+            backgroundColor: '#3b82f6'
+          }}></div>
+        </div>
+      </div>
 
-        <section className={styles.section}>
-          <h2>Recursos</h2>
-          <div className={styles.recursosList}>
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoNome}>Vida</span>
-                <span className={styles.recursoValor}>{ficha.vida_atual || 20} / {ficha.vida_max || 20}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{
-                  width: `${((ficha.vida_atual || 20) / (ficha.vida_max || 20)) * 100}%`,
-                  backgroundColor: '#ef4444'
-                }}></div>
-              </div>
-            </div>
+      <div className={styles.recursoItem}>
+        <div className={styles.recursoHeader}>
+          <span className={styles.recursoNome}>Sanidade</span>
+          <span className={styles.recursoValor}>{ficha.sanidade_atual || ficha.sanidade || 20} / {ficha.sanidade || 20}</span>
+        </div>
+        <div className={styles.barraContainer}>
+          <div className={styles.barra} style={{
+            width: `${((ficha.sanidade_atual || ficha.sanidade || 20) / (ficha.sanidade || 20)) * 100}%`,
+            backgroundColor: '#8b5cf6'
+          }}></div>
+        </div>
+      </div>
 
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoNome}>Mana</span>
-                <span className={styles.recursoValor}>{ficha.mana_atual || 0} / {ficha.mana_max || 5}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{
-                  width: `${((ficha.mana_atual || 0) / (ficha.mana_max || 5)) * 100}%`,
-                  backgroundColor: '#3b82f6'
-                }}></div>
-              </div>
-            </div>
+      <div className={styles.recursoItem}>
+        <div className={styles.recursoHeader}>
+          <span className={styles.recursoNome}>Esforço</span>
+          <span className={styles.recursoValor}>{ficha.esforco_atual || 0} / {ficha.esforco || 5}</span>
+        </div>
+        <div className={styles.quadradosContainer}>
+          {Array.from({ length: ficha.esforco || 5 }).map((_, i) => (
+            <div
+              key={i}
+              className={`${styles.quadrado} ${i < (ficha.esforco_atual || 0) ? styles.preenchido : ''}`}
+            ></div>
+          ))}
+        </div>
+      </div>
 
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoNome}>Sanidade</span>
-                <span className={styles.recursoValor}>{ficha.sanidade_atual || ficha.sanidade || 20} / {ficha.sanidade || 20}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{
-                  width: `${((ficha.sanidade_atual || ficha.sanidade || 20) / (ficha.sanidade || 20)) * 100}%`,
-                  backgroundColor: '#8b5cf6'
-                }}></div>
-              </div>
-            </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoNome}>Esforço</span>
-                <span className={styles.recursoValor}>{ficha.esforco || 5}</span>
-              </div>
-            </div>
+      <section className={styles.defesa}>
+          <div className={styles.defesaItem}>
+            <span className={styles.label}>Base</span>
+            <span className={styles.value}>10</span>
           </div>
-        </section>
-
-        <section className={styles.section}>
-          <h2>Defesa</h2>
-          <div className={styles.defesaContainer}>
-            <div className={styles.defesaItem}>
-              <span className={styles.label}>Base</span>
-              <span className={styles.value}>10</span>
-            </div>
-            <div className={styles.defesaItem}>
-              <span className={styles.label}>Bloqueio</span>
-              <span className={styles.value}>{ficha.bloqueio || 10}</span>
-            </div>
-            <div className={styles.defesaItem}>
-              <span className={styles.label}>Esquiva</span>
-              <span className={styles.value}>{ficha.esquiva || 10}</span>
-            </div>
+          <div className={styles.defesaItem}>
+            <span className={styles.label}>Bloqueio</span>
+            <span className={styles.value}>{ficha.bloqueio || 10}</span>
           </div>
-        </section>
-
-        <section className={styles.section}>
-          <h2>Deslocamento</h2>
-          <div className={styles.deslocamentoValue}>
-            {ficha.deslocamento || 6} quadrados
+          <div className={styles.defesaItem}>
+            <span className={styles.label}>Esquiva</span>
+            <span className={styles.value}>{ficha.esquiva || 10}</span>
           </div>
-        </section>
+      </section>
+
+      <section className={styles.deslocamento}>
+        <h2>Deslocamento</h2>
+        <div className={styles.deslocamentoValue}>
+          {(() => {
+            const deslocamento = ficha.deslocamento || 6
+            const inteiros = Math.floor(deslocamento)
+            const temMeio = deslocamento % 1 !== 0
+            return (
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                {Array.from({ length: inteiros }).map((_, i) => (
+                  <div
+                    key={`full-${i}`}
+                    style={{
+                      width: '32px',
+                      height: '3px',
+                      background: '#6366f1',
+                      borderRadius: '2px',
+                    }}
+                  />
+                ))}
+                {temMeio && (
+                  <div
+                    style={{
+                      width: '16px',
+                      height: '3px',
+                      background: '#6366f1',
+                      borderRadius: '2px',
+                    }}
+                  />
+                )}
+                <span style={{ marginLeft: '0.5rem', fontSize: '0.9rem', color: '#6b7280' }}>
+                  {deslocamento} quadrados
+                </span>
+              </div>
+            )
+          })()}
+        </div>
+      </section>
 
         <section className={styles.section}>
-          <h2>Atributos</h2>
+          <h2>Atributos Físicos</h2>
           <div className={styles.attributesGrid}>
             <div className={styles.attribute}>
               <span className={styles.label}>Força</span>
@@ -217,6 +206,12 @@ export default function VisualizarFicha() {
               <span className={styles.label}>Vigor</span>
               <span className={styles.value}>{ficha.vigor}</span>
             </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Atributos Mentais</h2>
+          <div className={styles.attributesGrid}>
             <div className={styles.attribute}>
               <span className={styles.label}>Intelecto</span>
               <span className={styles.value}>{ficha.intelecto}</span>
@@ -229,6 +224,12 @@ export default function VisualizarFicha() {
               <span className={styles.label}>Vontade</span>
               <span className={styles.value}>{ficha.vontade}</span>
             </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Atributos de Espírito</h2>
+          <div className={styles.attributesGrid}>
             <div className={styles.attribute}>
               <span className={styles.label}>Presença</span>
               <span className={styles.value}>{ficha.presenca}</span>
@@ -242,28 +243,15 @@ export default function VisualizarFicha() {
               <span className={styles.value}>{ficha.essencia}</span>
             </div>
           </div>
-          <p className={styles.totalAtributos}>Total de Atributos: {[
-            ficha.forca,
-            ficha.agilidade,
-            ficha.vigor,
-            ficha.intelecto,
-            ficha.cognicao,
-            ficha.vontade,
-            ficha.presenca,
-            ficha.carisma,
-            ficha.essencia,
-          ].reduce((sum, attr) => sum + attr, 0)}</p>
         </section>
 
         {ficha.anotacoes_narrativas && (
           <section className={styles.section}>
-            <h2>Anotações Narrativas</h2>
             <div className={styles.narrativas}>
               {ficha.anotacoes_narrativas}
             </div>
           </section>
         )}
-        </div>
     </div>
   )
 }

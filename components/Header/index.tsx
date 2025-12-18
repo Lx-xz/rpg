@@ -10,6 +10,7 @@ export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const supabase = createClient()
@@ -49,6 +50,20 @@ export default function Header() {
     }
   }, [dropdownOpen])
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop
+      setIsScrolled(scrollTop > 20)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     setIsLoggedIn(false)
@@ -56,18 +71,15 @@ export default function Header() {
   }
 
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''}`}>
       <div className={styles.links}>
         <Link href="/" className={styles.link}>
           Home
         </Link>
         {isLoggedIn && (
           <>
-            <Link href="/ficha" className={styles.link}>
-              Minhas Fichas
-            </Link>
-            <Link href="/ficha/criar" className={styles.link}>
-              Criar Ficha
+            <Link href="/fichas" className={styles.link}>
+              Fichas
             </Link>
           </>
         )}
