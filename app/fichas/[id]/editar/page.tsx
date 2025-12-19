@@ -1,20 +1,40 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import { useRouter, useParams } from 'next/navigation'
 import AttributeInput from '@/components/AttributeInput'
 import { calculations } from '@/lib/calculations'
-import styles from './criar.module.css'
+import styles from './editar.module.css'
 
-export default function CriarFicha() {
+interface Ficha {
+  id: string
+  nome: string
+  arquetipo: string
+  raca: string | null
+  forca: number
+  agilidade: number
+  vigor: number
+  intelecto: number
+  cognicao: number
+  vontade: number
+  presenca: number
+  carisma: number
+  essencia: number
+  anotacoes_narrativas: string | null
+  nivel: number
+}
+
+export default function EditarFicha() {
+  const [ficha, setFicha] = useState<Ficha | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
   // Identificação
   const [nome, setNome] = useState('')
   const [arquetipo, setArquetipo] = useState('')
   const [raca, setRaca] = useState('')
-
-  // Nível
   const [nivel, setNivel] = useState('1')
 
   // Atributos
@@ -28,19 +48,57 @@ export default function CriarFicha() {
   const [carisma, setCarisma] = useState('0')
   const [essencia, setEssencia] = useState('0')
 
-  // Anotações narrativas
   const [anotacoes, setAnotacoes] = useState('')
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
   const router = useRouter()
+  const params = useParams()
+  const fichaId = params.id as string
   const supabase = createClient()
 
-  // Calcular soma dos atributos
+  useEffect(() => {
+    const fetchFicha = async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push('/entrar')
+        return
+      }
+
+      const { data, error } = await supabase
+        .from('fichas')
+        .select('*')
+        .eq('id', fichaId)
+        .eq('user_id', user.id)
+        .single()
+
+      if (error) {
+        console.error('Erro ao buscar ficha:', error)
+        router.push('/fichas')
+      } else if (data) {
+        setFicha(data)
+        setNome(data.nome)
+        setArquetipo(data.arquetipo)
+        setRaca(data.raca || '')
+        setNivel(String(data.nivel))
+        setForca(String(data.forca))
+        setAgilidade(String(data.agilidade))
+        setVigor(String(data.vigor))
+        setIntelecto(String(data.intelecto))
+        setCognicao(String(data.cognicao))
+        setVontade(String(data.vontade))
+        setPresenca(String(data.presenca))
+        setCarisma(String(data.carisma))
+        setEssencia(String(data.essencia))
+        setAnotacoes(data.anotacoes_narrativas || '')
+      }
+      setLoading(false)
+    }
+
+    fetchFicha()
+  }, [fichaId, router, supabase])
+
   const somaAtributos = [forca, agilidade, vigor, intelecto, cognicao, vontade, presenca, carisma, essencia]
     .reduce((sum, attr) => sum + Number(attr), 0)
 
-  // Calcular recursos (vida, mana, etc.)
   const atributos = {
     forca: Number(forca),
     agilidade: Number(agilidade),
@@ -56,22 +114,15 @@ export default function CriarFicha() {
     mana_max: calculations.calcMana(atributos),
     esquiva: calculations.calcEsquiva(atributos),
     bloqueio: calculations.calcBloqueio(atributos),
-    deslocamento: Math.floor(calculations.calcDeslocamento(atributos)),
+    deslocamento: calculations.calcDeslocamento(atributos),
     esforco: calculations.calcEsforco(atributos),
     sanidade: calculations.calcSanidade(atributos),
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
+    setSaving(true)
     setError('')
-
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      setError('Você precisa estar autenticado')
-      setLoading(false)
-      return
-    }
 
     const payload = {
       nome,
@@ -88,34 +139,41 @@ export default function CriarFicha() {
       carisma: Number(carisma),
       essencia: Number(essencia),
       anotacoes_narrativas: anotacoes || null,
-      user_id: user.id,
-      // Recursos calculados
       vida_max: recursos.vida_max,
-      vida_atual: recursos.vida_max,
       mana_max: recursos.mana_max,
-      mana_atual: recursos.mana_max,
       esquiva: recursos.esquiva,
       bloqueio: recursos.bloqueio,
       deslocamento: recursos.deslocamento,
       esforco: recursos.esforco,
       sanidade: recursos.sanidade,
-      experiencia: 0,
     }
 
-    const { error: insertError } = await supabase.from('fichas').insert([payload])
+    const { error: updateError } = await supabase
+      .from('fichas')
+      .update(payload)
+      .eq('id', fichaId)
 
-    if (insertError) {
-      setError(insertError.message)
-      setLoading(false)
+    if (updateError) {
+      setError(updateError.message)
+      setSaving(false)
     } else {
-      router.push('/ficha')
+      router.push(`/fichas/${fichaId}`)
     }
   }
 
+  if (loading) return <div className={`${styles.content} content`}><p>Carregando...</p></div>
+  if (!ficha) return <div className={`${styles.content} content`}><p>Ficha não encontrada</p></div>
+
   return (
+  <>
+    <div className={styles.buttons}>
+      <button onClick={() => router.push('/fichas')}>← Fichas</button>
+
+      <button onClick={() => router.push(`/fichas/${ficha.id}/editar`)}>Editar Ficha</button>
+    </div>
     <div className={`${styles.content} content`}>
-        <h1 className={styles.title}>Criar Ficha</h1>
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <h1 className={styles.title}>Editar Ficha</h1>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <section className={styles.section}>
           <div className={styles.row}>
             <div className={styles.field}>
@@ -134,7 +192,9 @@ export default function CriarFicha() {
         </section>
 
         <section className={styles.section}>
+          <div className={styles.gridAttributes}>
             <AttributeInput label="Nível" value={nivel} onChange={setNivel} />
+          </div>
         </section>
 
         <section className={styles.section}>
@@ -154,63 +214,34 @@ export default function CriarFicha() {
 
         <section className={styles.section}>
           <h2>Recursos Calculados</h2>
-          <div className={styles.recursosBarras}>
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Vida Máxima</span>
-                <span className={styles.recursoValue}>{recursos.vida_max}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{ width: '100%', backgroundColor: '#ef4444' }}></div>
-              </div>
+          <div className={styles.resourcesDisplay}>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Vida</span>
+              <span className={styles.resourceValue}>{recursos.vida_max}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Mana Máxima</span>
-                <span className={styles.recursoValue}>{recursos.mana_max}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{ width: '100%', backgroundColor: '#3b82f6' }}></div>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Mana</span>
+              <span className={styles.resourceValue}>{recursos.mana_max}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Sanidade</span>
-                <span className={styles.recursoValue}>{recursos.sanidade}</span>
-              </div>
-              <div className={styles.barraContainer}>
-                <div className={styles.barra} style={{ width: '100%', backgroundColor: '#8b5cf6' }}></div>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Esquiva</span>
+              <span className={styles.resourceValue}>{recursos.esquiva}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Esforço</span>
-                <span className={styles.recursoValue}>{recursos.esforco}</span>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Bloqueio</span>
+              <span className={styles.resourceValue}>{recursos.bloqueio}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Esquiva</span>
-                <span className={styles.recursoValue}>{recursos.esquiva}</span>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Deslocamento</span>
+              <span className={styles.resourceValue}>{recursos.deslocamento}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Bloqueio</span>
-                <span className={styles.recursoValue}>{recursos.bloqueio}</span>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Esforço</span>
+              <span className={styles.resourceValue}>{recursos.esforco}</span>
             </div>
-
-            <div className={styles.recursoItem}>
-              <div className={styles.recursoHeader}>
-                <span className={styles.recursoLabel}>Deslocamento</span>
-                <span className={styles.recursoValue}>{recursos.deslocamento}</span>
-              </div>
+            <div className={styles.resource}>
+              <span className={styles.resourceLabel}>Sanidade</span>
+              <span className={styles.resourceValue}>{recursos.sanidade}</span>
             </div>
           </div>
         </section>
@@ -223,9 +254,10 @@ export default function CriarFicha() {
         {error && <p className={styles.error}>{error}</p>}
 
         <div>
-          <button type="submit" disabled={loading} className={styles.button}>{loading ? 'Criando...' : 'Criar'}</button>
+          <button type="submit" disabled={saving} className={styles.button}>{saving ? 'Salvando...' : 'Salvar'}</button>
         </div>
       </form>
     </div>
+  </>
   )
 }

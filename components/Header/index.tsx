@@ -107,8 +107,8 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link href="/login" className={styles.link}>
-              Login
+            <Link href="/entrar" className={styles.link}>
+              Entrar
             </Link>
           )
         )}

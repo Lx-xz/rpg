@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import styles from './ficha.module.css'
+import styles from './fichas.module.css'
 
 interface Ficha {
   id: string
@@ -35,7 +35,7 @@ export default function FichaPage() {
       // Verificar se o usuário está autenticado
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        router.push('/login')
+        router.push('/entrar')
         return
       }
 
@@ -65,14 +65,14 @@ export default function FichaPage() {
     <div className={`${styles.content} content`}>
       <h1 className={styles.title}>Minhas Fichas</h1>
 
-      <Link href="/ficha/criar" className={styles.createButton}>
+      <Link href="/fichas/criar" className={styles.createButton}>
         Criar Nova Ficha
       </Link>
 
       <ul className={styles.fichaList}>
         {fichas.map((ficha) => (
           <li key={ficha.id} className={styles.fichaItem}>
-            <Link href={`/ficha/${ficha.id}`}>
+            <Link href={`/fichas/${ficha.id}`}>
               {ficha.nome}
             </Link>
           </li>
